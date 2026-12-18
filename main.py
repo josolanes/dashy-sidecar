@@ -39,8 +39,7 @@ import sys
 import argparse
 import logging
 import os
-import signal
-import threading
+import time
 from typing import List
 from logging import exception
 
@@ -115,12 +114,9 @@ def run_loop(dashy_conf_path: str, sidecar_conf_path: str, interval: int) -> Non
     dashy.sync(dashy_conf_path, collect_all(), sidecar_conf)
 
     # Periodic sync
-    timer = threading.Timer(interval, run_loop, [dashy_conf_path, sidecar_conf_path, interval])
-    timer.daemon = True
-    timer.start()
-
-    # Block on SIGTERM
-    signal.pause()
+    while True:
+        time.sleep(interval)
+        dashy.sync(dashy_conf_path, collect_all(), sidecar_conf)
 
 
 # ---------------------------------------------------------------------------
